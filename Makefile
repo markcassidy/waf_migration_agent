@@ -1,7 +1,11 @@
-.PHONY: install lint typecheck test eval run-web tf-fmt tf-validate deploy-adk
+.PHONY: install pre-commit lint typecheck test eval run-web tf-fmt tf-validate deploy-adk
 
 install:
 	python3 -m pip install -e ".[dev]"
+
+pre-commit:
+	pre-commit install
+	pre-commit run --all-files
 
 lint:
 	ruff check waf_migration_agent tests

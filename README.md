@@ -52,6 +52,7 @@ cp .env.example .env
 python3 -m venv .venv
 source .venv/bin/activate
 make install
+make pre-commit
 ```
 
 ### 2. Run Unit Tests & Golden Evaluation Suite
