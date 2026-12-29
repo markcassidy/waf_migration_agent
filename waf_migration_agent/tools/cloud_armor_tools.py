@@ -280,9 +280,7 @@ def validate_cloud_armor_cel_expression(
                 "(valid range: 0 to 2147483646; 2147483647 is reserved for the default rule)."
             )
         if existing_priorities and priority in existing_priorities:
-            errors.append(
-                f"Priority collision detected: priority {priority} is already assigned."
-            )
+            errors.append(f"Priority collision detected: priority {priority} is already assigned.")
 
     # Length & syntax checks
     if len(expr) > 2048:

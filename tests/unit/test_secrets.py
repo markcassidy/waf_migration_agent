@@ -51,8 +51,7 @@ class TestSecretManagerLoader(unittest.TestCase):
         mock_client.access_secret_version.assert_called_once_with(
             request={
                 "name": (
-                    "projects/synthetic-gcp-project/secrets/"
-                    "waf-migration-genai-api-key/versions/1"
+                    "projects/synthetic-gcp-project/secrets/waf-migration-genai-api-key/versions/1"
                 )
             }
         )

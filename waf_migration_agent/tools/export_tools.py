@@ -46,9 +46,7 @@ def _assess_export_risks(request: CloudArmorTerraformExportRequest) -> list[str]
 def _render_terraform_hcl(request: CloudArmorTerraformExportRequest) -> str:
     """Renders a deterministic google_compute_security_policy Terraform HCL block."""
     project_line = (
-        request.project_id
-        if request.project_id.startswith("var.")
-        else f'"{request.project_id}"'
+        request.project_id if request.project_id.startswith("var.") else f'"{request.project_id}"'
     )
     resource_id = request.policy_name.replace("-", "_")
 
@@ -171,8 +169,7 @@ def export_cloud_armor_terraform_policy(
         )
     except ValidationError as exc:
         field_errors = "; ".join(
-            f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}"
-            for err in exc.errors()
+            f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}" for err in exc.errors()
         )
         return ToolExecutionResult(
             status="error",

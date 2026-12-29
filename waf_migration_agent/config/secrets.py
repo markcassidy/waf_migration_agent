@@ -105,9 +105,7 @@ class SecretManagerLoader:
                 "GOOGLE_CLOUD_PROJECT is not configured."
             )
 
-        resource_name = (
-            f"projects/{self.project_id}/secrets/{secret_id}/versions/{version}"
-        )
+        resource_name = f"projects/{self.project_id}/secrets/{secret_id}/versions/{version}"
         try:
             client = self._get_client()
             response = client.access_secret_version(request={"name": resource_name})

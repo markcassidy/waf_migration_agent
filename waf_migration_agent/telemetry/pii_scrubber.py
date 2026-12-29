@@ -100,11 +100,7 @@ class PiiScrubber:
         deidentify_config = {
             "info_type_transformations": {
                 "transformations": [
-                    {
-                        "primitive_transformation": {
-                            "replace_with_info_type_config": {}
-                        }
-                    }
+                    {"primitive_transformation": {"replace_with_info_type_config": {}}}
                 ]
             }
         }
