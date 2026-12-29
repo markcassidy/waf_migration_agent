@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars for sandbox deployment. Never commit real project IDs or secrets.
+project_id         = "my-synthetic-gcp-project"
+region             = "us-central1"
+environment        = "dev"
+service_name       = "waf-migration-agent"
+enable_cloud_dlp   = true
+enable_model_armor = true
