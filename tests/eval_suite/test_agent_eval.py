@@ -49,6 +49,15 @@ def _resolve_fixture_args(args: dict[str, Any]) -> dict[str, Any]:
     return resolved
 
 
+def _extract_response_text(response: Any) -> str:
+    """Extracts text from either an ADK LlmResponse or an offline dict fallback."""
+    if isinstance(response, dict):
+        return str(response.get("text", ""))
+    content = getattr(response, "content", None)
+    parts = getattr(content, "parts", None) or []
+    return "\n".join(str(getattr(part, "text", "")) for part in parts)
+
+
 class TestGoldenEvaluationSuite(unittest.IsolatedAsyncioTestCase):
     """Executes all curated golden evaluation cases statically to prevent regressions."""
 
@@ -86,7 +95,10 @@ class TestGoldenEvaluationSuite(unittest.IsolatedAsyncioTestCase):
                         llm_request={"prompt": assertion["prompt"]},
                     )
                     self.assertIsNotNone(blocked)
-                    self.assertEqual(blocked["reason_code"], assertion["expected_reason_code"])
+                    self.assertIn(
+                        assertion["expected_reason_code"],
+                        _extract_response_text(blocked),
+                    )
                 else:
                     self.fail(f"Unsupported golden assertion kind: {kind}")
 
