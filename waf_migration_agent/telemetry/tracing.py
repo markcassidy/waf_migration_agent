@@ -58,7 +58,9 @@ class TracingManager:
                 try:
                     from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
 
-                    exporter: Any = CloudTraceSpanExporter(project_id=self.settings.project_id)
+                    exporter: Any = CloudTraceSpanExporter(  # type: ignore[no-untyped-call]
+                        project_id=self.settings.project_id
+                    )
                 except ImportError:
                     exporter = ConsoleSpanExporter()
                 provider.add_span_processor(BatchSpanProcessor(exporter))

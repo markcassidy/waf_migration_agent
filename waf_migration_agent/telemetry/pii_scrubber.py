@@ -97,7 +97,7 @@ class PiiScrubber:
                 {"name": "AWS_CREDENTIALS"},
             ]
         }
-        deidentify_config = {
+        deidentify_config: dict[str, Any] = {
             "info_type_transformations": {
                 "transformations": [
                     {"primitive_transformation": {"replace_with_info_type_config": {}}}

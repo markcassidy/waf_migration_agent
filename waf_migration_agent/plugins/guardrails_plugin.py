@@ -118,7 +118,7 @@ class GuardrailsPlugin(_AdkBasePlugin):
         try:
             client = self._model_armor_client
             if client is None:
-                from google.cloud import modelarmor_v1
+                from google.cloud import modelarmor_v1  # type: ignore[attr-defined]
 
                 client = modelarmor_v1.ModelArmorClient()
                 self._model_armor_client = client

@@ -21,7 +21,7 @@ def _extract_action(rule: dict[str, Any]) -> str:
     """Normalizes AWS WAFv2 Action or OverrideAction blocks into a lowercase string."""
     action_block = rule.get("Action") or {}
     if isinstance(action_block, dict) and action_block:
-        return next(iter(action_block.keys())).lower()
+        return str(next(iter(action_block.keys()))).lower()
 
     override_block = rule.get("OverrideAction") or {}
     if isinstance(override_block, dict) and override_block:
