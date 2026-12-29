@@ -31,7 +31,7 @@ Complex WAF migrations are decomposed across specialized agents with explicit mo
 | Control | Engineering Standard | Implementation |
 | :--- | :--- | :--- |
 | **Multi-Agent Decomposition** | Coordinator / Worker / Critic topology separates parsing, CEL translation, and independent security review. | `waf_migration_agent/agent.py`, `waf_migration_agent/agents/` |
-| **Strategic Model Routing** | Routine triage, parsing, and summarization route to `gemini-2.5-flash`; CEL synthesis and security critique route to `gemini-2.5-pro`. | `waf_migration_agent/agents/router.py` |
+| **Strategic Model Routing** | Routine triage, parsing, and summarization route to `gemini-3.5-flash-lite`; CEL synthesis and security critique route to `gemini-4-neon`. | `waf_migration_agent/agents/router.py` |
 | **Preventive Guardrails & Self-Eval** | ADK `BasePlugin` hooks integrate Google Cloud Model Armor (with deterministic local policy checks), complemented by `security_critic_agent` self-evaluation. | `waf_migration_agent/plugins/guardrails_plugin.py`, `waf_migration_agent/agents/critic_agent.py` |
 | **Human-in-the-Loop (HITL) Gates** | High-stakes Terraform exports (`preview_mode=False`, `default_action="deny(403)"`, or `approximate`/`manual_review` rules) halt via ADK `tool_context.request_confirmation()`. | `waf_migration_agent/tools/export_tools.py` |
 

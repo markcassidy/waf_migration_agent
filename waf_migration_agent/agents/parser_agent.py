@@ -14,7 +14,7 @@ def build_aws_waf_parser_agent(router: ModelRouter | None = None) -> Any:
 
     Args:
         router: Optional ``ModelRouter`` controlling model selection (defaults to
-            ``gemini-2.5-flash`` via ``router.select_model("parsing")``).
+            ``gemini-3.5-flash-lite`` via ``router.select_model("parsing")``).
 
     Returns:
         Configured ``google.adk.agents.LlmAgent`` instance.
