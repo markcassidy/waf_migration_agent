@@ -65,6 +65,26 @@ class TestCloudArmorMappingAndValidationTools(unittest.TestCase):
         self.assertEqual(result["error_code"], "MAPPING_NOT_FOUND")
         self.assertIn("AWSManagedRulesSQLiRuleSet", result["recovery_guidance"])
 
+    def test_lookup_falls_back_to_persistent_knowledge_store(self) -> None:
+        from waf_migration_agent.memory.session_store import MigrationKnowledgeStore
+
+        store = MigrationKnowledgeStore(db_path=":memory:")
+        self.addCleanup(store.close)
+        store.upsert_rule_mapping(
+            aws_identifier="CustomSyntheticPartnerRuleSet",
+            cloud_armor_expression="evaluatePreconfiguredWaf('rce-v33-stable', {'sensitivity': 1})",
+            confidence="approximate",
+            notes="Learned custom mapping persisted in MigrationKnowledgeStore.",
+        )
+
+        result = lookup_cloud_armor_rule_mapping(
+            "CustomSyntheticPartnerRuleSet",
+            knowledge_store=store,
+        )
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["data"]["confidence"], "approximate")
+        self.assertIn("rce-v33-stable", result["data"]["cloud_armor_expression"])
+
     def test_valid_cel_expression_passes(self) -> None:
         result = validate_cloud_armor_cel_expression(
             expression="evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 1})",

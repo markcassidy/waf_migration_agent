@@ -103,9 +103,22 @@ class TestMultiAgentAdkWiring(unittest.TestCase):
             log_level="INFO",
         )
 
-        with patch.dict(sys.modules, _build_fake_adk_modules()):
+        with (
+            patch.dict(sys.modules, _build_fake_adk_modules()),
+            patch.dict("os.environ", {"WAF_MEMORY_DB_PATH": ":memory:"}),
+        ):
             adk_app = build_adk_app(settings=settings, compaction_interval=5, overlap_size=2)
             self.assertEqual(adk_app.name, "waf_migration_agent")
+            self.assertEqual(len(adk_app.plugins), 3)
+            plugin_names = {p.name for p in adk_app.plugins}
+            self.assertEqual(
+                plugin_names,
+                {
+                    "waf_migration_guardrails_plugin",
+                    "waf_migration_telemetry_plugin",
+                    "waf_migration_async_memory_plugin",
+                },
+            )
 
             coordinator = adk_app.root_agent
             self.assertEqual(coordinator.name, "waf_migration_coordinator")
