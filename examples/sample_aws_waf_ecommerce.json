@@ -1,0 +1,140 @@
+{
+  "Name": "synthetic-ecommerce-edge-acl",
+  "Id": "00000000-0000-0000-0000-000000000001",
+  "ARN": "arn:aws:wafv2:us-east-1:000000000000:regional/webacl/synthetic-ecommerce-edge-acl/00000000-0000-0000-0000-000000000001",
+  "Description": "Strictly synthetic AWS WAFv2 Web ACL for storefront migration training.",
+  "Scope": "REGIONAL",
+  "DefaultAction": {
+    "Allow": {}
+  },
+  "Rules": [
+    {
+      "Name": "AllowTrustedOfficeIPs",
+      "Priority": 10,
+      "Action": {
+        "Allow": {}
+      },
+      "Statement": {
+        "IPSetReferenceStatement": {
+          "ARN": "arn:aws:wafv2:us-east-1:000000000000:regional/ipset/synthetic-office-ips/00000000-0000-0000-0000-000000000002",
+          "CIDRs": [
+            "198.51.100.0/24",
+            "203.0.113.10/32"
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AllowTrustedOfficeIPs"
+      }
+    },
+    {
+      "Name": "AWSManagedSQLiProtection",
+      "Priority": 20,
+      "OverrideAction": {
+        "None": {}
+      },
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "VendorName": "AWS",
+          "Name": "AWSManagedRulesSQLiRuleSet",
+          "ExcludedRules": []
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AWSManagedSQLiProtection"
+      }
+    },
+    {
+      "Name": "AWSManagedCoreRuleSet",
+      "Priority": 30,
+      "OverrideAction": {
+        "None": {}
+      },
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "VendorName": "AWS",
+          "Name": "AWSManagedRulesCommonRuleSet",
+          "ExcludedRules": [
+            {
+              "Name": "SizeRestrictions_BODY"
+            }
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AWSManagedCoreRuleSet"
+      }
+    },
+    {
+      "Name": "RateLimitCheckoutAPI",
+      "Priority": 40,
+      "Action": {
+        "Block": {}
+      },
+      "Statement": {
+        "RateBasedStatement": {
+          "Limit": 2000,
+          "AggregateKeyType": "IP",
+          "ScopeDownStatement": {
+            "ByteMatchStatement": {
+              "FieldToMatch": {
+                "UriPath": {}
+              },
+              "PositionalConstraint": "STARTS_WITH",
+              "SearchString": "/api/v1/checkout"
+            }
+          }
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "RateLimitCheckoutAPI"
+      }
+    },
+    {
+      "Name": "GeoBlockRestrictedRegions",
+      "Priority": 50,
+      "Action": {
+        "Block": {}
+      },
+      "Statement": {
+        "GeoMatchStatement": {
+          "CountryCodes": [
+            "AQ",
+            "BV"
+          ]
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "GeoBlockRestrictedRegions"
+      }
+    },
+    {
+      "Name": "BotControlCaptchaChallenge",
+      "Priority": 60,
+      "Action": {
+        "Captcha": {}
+      },
+      "Statement": {
+        "LabelMatchStatement": {
+          "Scope": "LABEL",
+          "Key": "awswaf:managed:aws:bot-control:bot:category:scraping_framework"
+        }
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "BotControlCaptchaChallenge"
+      }
+    }
+  ]
+}
