@@ -17,7 +17,7 @@ def build_security_critic_agent(router: ModelRouter | None = None) -> Any:
 
     Args:
         router: Optional ``ModelRouter`` controlling model selection (defaults to
-            ``gemini-2.5-pro`` via ``router.select_model("critique")``).
+            ``gemini-4-neon`` via ``router.select_model("critique")``).
 
     Returns:
         Configured ``google.adk.agents.LlmAgent`` instance.

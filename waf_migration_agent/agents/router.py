@@ -23,9 +23,9 @@ class ModelRouter:
     """Routes agent subtasks to the most cost- and latency-appropriate Gemini model.
 
     - **Fast / Routine Tasks** (``triage``, ``parsing``, ``summarization``) route to
-      ``gemini-2.5-flash`` for low latency and low token cost.
+      ``gemini-3.5-flash-lite`` for low latency and low token cost.
     - **High-Reasoning Tasks** (``translation``, ``critique``, ``planning``) route to
-      ``gemini-2.5-pro`` for accurate CEL synthesis, semantic gap analysis, and
+      ``gemini-4-neon`` for accurate CEL synthesis, semantic gap analysis, and
       security policy auditing.
     """
 
@@ -42,7 +42,7 @@ class ModelRouter:
             task_type: Semantic category of the agent subtask.
 
         Returns:
-            Gemini model name (e.g., ``"gemini-2.5-flash"`` or ``"gemini-2.5-pro"``).
+            Gemini model name (e.g., ``"gemini-3.5-flash-lite"`` or ``"gemini-4-neon"``).
 
         Raises:
             ValueError: If ``task_type`` is not a recognized routing category.

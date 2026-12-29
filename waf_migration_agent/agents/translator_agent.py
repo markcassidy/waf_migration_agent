@@ -17,7 +17,7 @@ def build_cloud_armor_translator_agent(router: ModelRouter | None = None) -> Any
 
     Args:
         router: Optional ``ModelRouter`` controlling model selection (defaults to
-            ``gemini-2.5-pro`` via ``router.select_model("translation")``).
+            ``gemini-4-neon`` via ``router.select_model("translation")``).
 
     Returns:
         Configured ``google.adk.agents.LlmAgent`` instance.

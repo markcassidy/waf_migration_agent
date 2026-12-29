@@ -66,12 +66,12 @@ class TestModelRouterAndConstitution(unittest.TestCase):
 
     def test_strategic_model_routing_flash_vs_pro(self) -> None:
         router = ModelRouter()
-        self.assertEqual(router.select_model("triage"), "gemini-2.5-flash")
-        self.assertEqual(router.select_model("parsing"), "gemini-2.5-flash")
-        self.assertEqual(router.select_model("summarization"), "gemini-2.5-flash")
-        self.assertEqual(router.select_model("translation"), "gemini-2.5-pro")
-        self.assertEqual(router.select_model("critique"), "gemini-2.5-pro")
-        self.assertEqual(router.select_model("planning"), "gemini-2.5-pro")
+        self.assertEqual(router.select_model("triage"), "gemini-3.5-flash-lite")
+        self.assertEqual(router.select_model("parsing"), "gemini-3.5-flash-lite")
+        self.assertEqual(router.select_model("summarization"), "gemini-3.5-flash-lite")
+        self.assertEqual(router.select_model("translation"), "gemini-4-neon")
+        self.assertEqual(router.select_model("critique"), "gemini-4-neon")
+        self.assertEqual(router.select_model("planning"), "gemini-4-neon")
 
     def test_constitution_includes_core_waf_guardrails(self) -> None:
         self.assertIn("preview = true", AGENT_CONSTITUTION)
@@ -94,8 +94,8 @@ class TestMultiAgentAdkWiring(unittest.TestCase):
             project_id="synthetic-gcp-project",
             location="us-central1",
             use_vertex_ai=True,
-            model_flash="gemini-2.5-flash",
-            model_pro="gemini-2.5-pro",
+            model_flash="gemini-3.5-flash-lite",
+            model_pro="gemini-4-neon",
             session_db_url="sqlite+aiosqlite:///./test_sessions.db",
             cloud_trace_enabled=False,
             cloud_dlp_enabled=False,
@@ -122,18 +122,18 @@ class TestMultiAgentAdkWiring(unittest.TestCase):
 
             coordinator = adk_app.root_agent
             self.assertEqual(coordinator.name, "waf_migration_coordinator")
-            self.assertEqual(coordinator.model, "gemini-2.5-flash")
+            self.assertEqual(coordinator.model, "gemini-3.5-flash-lite")
             self.assertEqual(len(coordinator.sub_agents), 3)
 
             sub_by_name = {agent.name: agent for agent in coordinator.sub_agents}
-            self.assertEqual(sub_by_name["aws_waf_parser_agent"].model, "gemini-2.5-flash")
-            self.assertEqual(sub_by_name["cloud_armor_translator_agent"].model, "gemini-2.5-pro")
-            self.assertEqual(sub_by_name["security_critic_agent"].model, "gemini-2.5-pro")
+            self.assertEqual(sub_by_name["aws_waf_parser_agent"].model, "gemini-3.5-flash-lite")
+            self.assertEqual(sub_by_name["cloud_armor_translator_agent"].model, "gemini-4-neon")
+            self.assertEqual(sub_by_name["security_critic_agent"].model, "gemini-4-neon")
 
             compaction = adk_app.events_compaction_config
             self.assertEqual(compaction.compaction_interval, 5)
             self.assertEqual(compaction.overlap_size, 2)
-            self.assertEqual(compaction.summarizer.llm.model, "gemini-2.5-flash")
+            self.assertEqual(compaction.summarizer.llm.model, "gemini-3.5-flash-lite")
 
             session_service = create_session_service(settings=settings)
             self.assertEqual(session_service.db_url, "sqlite+aiosqlite:///./test_sessions.db")

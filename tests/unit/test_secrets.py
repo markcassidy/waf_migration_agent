@@ -89,8 +89,8 @@ class TestSecretManagerLoader(unittest.TestCase):
         ):
             settings = load_settings()
             self.assertEqual(settings.project_id, "synthetic-gcp-project")
-            self.assertEqual(settings.model_flash, "gemini-2.5-flash")
-            self.assertEqual(settings.model_pro, "gemini-2.5-pro")
+            self.assertEqual(settings.model_flash, "gemini-3.5-flash-lite")
+            self.assertEqual(settings.model_pro, "gemini-4-neon")
             self.assertTrue(settings.session_db_url.startswith("sqlite+aiosqlite://"))
 
 

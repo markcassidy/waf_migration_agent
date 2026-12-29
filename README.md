@@ -9,10 +9,10 @@ A production-structured, multi-agent **Google Agent Development Kit (`google-adk
 ```mermaid
 flowchart LR
     U["User / Migration Engineer"] --> GP["GuardrailsPlugin (Model Armor + Policy Checks)"]
-    GP --> COORD["waf_migration_coordinator (gemini-2.5-flash)"]
-    COORD --> PARSER["aws_waf_parser_agent (gemini-2.5-flash)"]
-    COORD --> TRANS["cloud_armor_translator_agent (gemini-2.5-pro)"]
-    TRANS --> CRITIC["security_critic_agent (gemini-2.5-pro)"]
+    GP --> COORD["waf_migration_coordinator (gemini-3.5-flash-lite)"]
+    COORD --> PARSER["aws_waf_parser_agent (gemini-3.5-flash-lite)"]
+    COORD --> TRANS["cloud_armor_translator_agent (gemini-4-neon)"]
+    TRANS --> CRITIC["security_critic_agent (gemini-4-neon)"]
     CRITIC --> HITL["HITL Gate (tool_context.request_confirmation)"]
     HITL --> EXPORT["google_compute_security_policy HCL"]
     COORD -.-> TP["TelemetryPlugin (JSON Intent/Outcome + OpenTelemetry + Cloud DLP)"]
@@ -21,7 +21,7 @@ flowchart LR
 
 ## Key Capabilities
 
-- **Multi-Agent ADK Orchestration:** Coordinator (`gemini-2.5-flash`), AWS WAFv2 Parser (`gemini-2.5-flash`), Cloud Armor CEL Translator (`gemini-2.5-pro`), and Security Critic (`gemini-2.5-pro`).
+- **Multi-Agent ADK Orchestration:** Coordinator (`gemini-3.5-flash-lite`), AWS WAFv2 Parser (`gemini-3.5-flash-lite`), Cloud Armor CEL Translator (`gemini-4-neon`), and Security Critic (`gemini-4-neon`).
 - **Deterministic Validation & HITL Safety:** Pydantic v2 tool schemas, static Cloud Armor CEL and priority validation, and native ADK `tool_context.request_confirmation()` approval gates before exporting live-blocking or lossy policies.
 - **Enterprise AgentOps Controls:** ADK `EventsCompactionConfig`, `DatabaseSessionService`, async background memory consolidation, Cloud Model Armor guardrails, structured JSON intent/outcome logging, OpenTelemetry tracing, Cloud DLP PII scrubbing, Terraform IaC, and a 16-case golden evaluation suite.
 
