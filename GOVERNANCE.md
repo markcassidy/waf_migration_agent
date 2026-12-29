@@ -22,7 +22,7 @@ Long-running WAF migrations require bounded context windows, durable cross-sessi
 | **Agent Constitution** | Formal system instructions establish persona, preview-first Cloud Armor cutover policy, quota boundaries, and refusal rules. | `waf_migration_agent/prompts/constitution.py` |
 | **Context Compaction** | Sliding-window session compaction condenses older turns non-destructively via ADK `EventsCompactionConfig` and `LlmEventSummarizer`. | `waf_migration_agent/agent.py` |
 | **Persistent Session State** | Conversational history persists via ADK `DatabaseSessionService` (`sqlite+aiosqlite` locally, Cloud SQL PostgreSQL in GCP) alongside a durable `MigrationKnowledgeStore`. | `waf_migration_agent/memory/session_store.py` |
-| **Asynchronous Consolidation** | Turn summarization and learned rule-mapping persistence execute off the hot path via `asyncio.create_task`. | `waf_migration_agent/memory/async_memory.py` |
+| **Asynchronous Consolidation** | Turn summarization and learned rule-mapping persistence execute off the hot path via `asyncio.create_task` through `AsyncMemoryPlugin`. | `waf_migration_agent/memory/async_memory.py`, `waf_migration_agent/plugins/memory_plugin.py` |
 
 ## 3. Orchestration, Safety & Human-in-the-Loop Controls
 

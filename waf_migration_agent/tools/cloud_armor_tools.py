@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Any
 
+from waf_migration_agent.memory.session_store import MigrationKnowledgeStore
 from waf_migration_agent.tools.schemas import (
     CelValidationReport,
     CloudArmorMappingEntry,
@@ -156,10 +158,14 @@ _FORBIDDEN_AWS_TOKENS = (
 )
 
 
-def lookup_cloud_armor_rule_mapping(aws_rule_identifier: str) -> dict[str, Any]:
+def lookup_cloud_armor_rule_mapping(
+    aws_rule_identifier: str,
+    knowledge_store: MigrationKnowledgeStore | None = None,
+) -> dict[str, Any]:
     """Looks up the Google Cloud Armor equivalent for an AWS WAFv2 rule group or statement.
 
-    Queries the curated AWS WAFv2-to-Cloud Armor translation catalog to return the
+    Queries the curated AWS WAFv2-to-Cloud Armor translation catalog and persistent
+    ``MigrationKnowledgeStore`` (learned cross-session mappings) to return the
     recommended Cloud Armor CEL expression, enforcement action, confidence tier
     (``exact``, ``approximate``, or ``manual_review``), and operational tuning notes.
 
@@ -167,6 +173,8 @@ def lookup_cloud_armor_rule_mapping(aws_rule_identifier: str) -> dict[str, Any]:
         aws_rule_identifier: Exact AWS WAFv2 managed rule group name (for example,
             ``"AWSManagedRulesSQLiRuleSet"``) or statement type (for example,
             ``"RateBasedStatement"``, ``"GeoMatchStatement"``, ``"IPSetReferenceStatement"``).
+        knowledge_store: Optional ``MigrationKnowledgeStore`` for retrieving learned
+            custom rule mappings persisted across sessions.
 
     Returns:
         A JSON-serializable ``ToolExecutionResult`` dictionary containing a
@@ -191,13 +199,35 @@ def lookup_cloud_armor_rule_mapping(aws_rule_identifier: str) -> dict[str, Any]:
     query = aws_rule_identifier.strip()
     entry = _CLOUD_ARMOR_MAPPING_CATALOG.get(query)
 
-    # Case-insensitive fallback lookup
+    # Case-insensitive fallback lookup in curated catalog
     if entry is None:
         lowered = query.lower()
         for key, candidate in _CLOUD_ARMOR_MAPPING_CATALOG.items():
             if key.lower() == lowered:
                 entry = candidate
                 break
+
+    # Persistent cross-session lookup in MigrationKnowledgeStore for custom/learned mappings
+    if entry is None:
+        store = knowledge_store
+        if store is None:
+            configured_db = os.getenv("WAF_MEMORY_DB_PATH")
+            if configured_db:
+                store = MigrationKnowledgeStore(db_path=configured_db)
+        if store is not None:
+            learned_matches = store.search_mappings(query)
+            if learned_matches:
+                top = learned_matches[0]
+                confidence = top["confidence"]
+                if confidence not in {"exact", "approximate", "manual_review"}:
+                    confidence = "approximate"
+                entry = CloudArmorMappingEntry(
+                    aws_identifier=top["aws_identifier"],
+                    cloud_armor_expression=top["cloud_armor_expression"],
+                    recommended_action="deny(403)",
+                    confidence=confidence,
+                    notes=top["notes"],
+                )
 
     if entry is None:
         available_keys = ", ".join(sorted(_CLOUD_ARMOR_MAPPING_CATALOG.keys()))

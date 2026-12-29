@@ -93,6 +93,36 @@ class TestAsyncMemoryConsolidator(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(learned), 1)
         self.assertEqual(learned[0]["confidence"], "exact")
 
+    async def test_async_memory_plugin_after_agent_callback_persists_turns(self) -> None:
+        from types import SimpleNamespace
+
+        from waf_migration_agent.plugins.memory_plugin import AsyncMemoryPlugin
+
+        store = MigrationKnowledgeStore(db_path=":memory:")
+        self.addCleanup(store.close)
+        plugin = AsyncMemoryPlugin(store=store)
+
+        fake_event = SimpleNamespace(
+            content=SimpleNamespace(
+                parts=[SimpleNamespace(text="Migrated SQLi rule for owner@example.org.")]
+            )
+        )
+        ctx = SimpleNamespace(
+            session=SimpleNamespace(id="sess-plugin-01", events=[fake_event]),
+            state={"web_acl_name": "synthetic-storefront-acl"},
+        )
+        await plugin.after_agent_callback(
+            agent=SimpleNamespace(name="waf_migration_coordinator"),
+            callback_context=ctx,
+        )
+        await plugin.consolidator.drain()
+
+        summaries = store.get_session_summaries("sess-plugin-01")
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0]["web_acl_name"], "synthetic-storefront-acl")
+        self.assertIn("[REDACTED_EMAIL]", summaries[0]["summary"])
+        self.assertNotIn("owner@example.org", summaries[0]["summary"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,8 +19,11 @@ from waf_migration_agent.agents.translator_agent import build_cloud_armor_transl
 from waf_migration_agent.config.settings import AppSettings, load_settings
 from waf_migration_agent.memory.session_store import create_session_service
 from waf_migration_agent.plugins.guardrails_plugin import GuardrailsPlugin
+from waf_migration_agent.plugins.memory_plugin import AsyncMemoryPlugin
 from waf_migration_agent.plugins.telemetry_plugin import TelemetryPlugin
 from waf_migration_agent.prompts.constitution import COORDINATOR_INSTRUCTION
+from waf_migration_agent.telemetry.logging_config import configure_logging
+from waf_migration_agent.telemetry.pii_scrubber import PiiScrubber
 from waf_migration_agent.tools.export_tools import export_cloud_armor_terraform_policy
 
 
@@ -76,6 +79,12 @@ def build_adk_app(
     from google.adk.models import Gemini
 
     resolved_settings = settings or load_settings()
+    scrubber = PiiScrubber(
+        project_id=resolved_settings.project_id,
+        use_cloud_dlp=resolved_settings.cloud_dlp_enabled,
+    )
+    configure_logging(level=resolved_settings.log_level, scrubber=scrubber)
+
     router = ModelRouter(settings=resolved_settings)
     coordinator = build_root_agent(settings=resolved_settings)
 
@@ -92,8 +101,9 @@ def build_adk_app(
         plugins
         if plugins is not None
         else [
-            GuardrailsPlugin(settings=resolved_settings),
-            TelemetryPlugin(settings=resolved_settings),
+            GuardrailsPlugin(settings=resolved_settings, scrubber=scrubber),
+            TelemetryPlugin(settings=resolved_settings, scrubber=scrubber),
+            AsyncMemoryPlugin(settings=resolved_settings),
         ]
     )
 
