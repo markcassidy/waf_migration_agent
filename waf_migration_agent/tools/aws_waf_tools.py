@@ -21,7 +21,7 @@ def _extract_action(rule: dict[str, Any]) -> str:
     """Normalizes AWS WAFv2 Action or OverrideAction blocks into a lowercase string."""
     action_block = rule.get("Action") or {}
     if isinstance(action_block, dict) and action_block:
-        return next(iter(action_block.keys())).lower()
+        return str(next(iter(action_block.keys()))).lower()
 
     override_block = rule.get("OverrideAction") or {}
     if isinstance(override_block, dict) and override_block:
@@ -179,7 +179,11 @@ def parse_aws_wafv2_web_acl_json(web_acl_json: str) -> dict[str, Any]:
     # Detect legacy AWS WAF Classic v1 format
     if "WebACLId" in web_acl and "Rules" in web_acl and "Scope" not in web_acl:
         first_rule = (web_acl.get("Rules") or [{}])[0]
-        if isinstance(first_rule, dict) and "RuleId" in first_rule and "Statement" not in first_rule:
+        if (
+            isinstance(first_rule, dict)
+            and "RuleId" in first_rule
+            and "Statement" not in first_rule
+        ):
             return ToolExecutionResult(
                 status="error",
                 tool_name=tool_name,
@@ -249,7 +253,9 @@ def parse_aws_wafv2_web_acl_json(web_acl_json: str) -> dict[str, Any]:
             status="error",
             tool_name=tool_name,
             error_code="MALFORMED_RULE_ENTRY",
-            message=f"Encountered malformed rule entry during normalization ({type(exc).__name__}).",
+            message=(
+                f"Encountered malformed rule entry during normalization ({type(exc).__name__})."
+            ),
             recovery_guidance=(
                 "Verify each rule in 'Rules' has an integer 'Priority', string 'Name', "
                 "and object 'Statement', then invoke parse_aws_wafv2_web_acl_json again."

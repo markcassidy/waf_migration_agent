@@ -52,6 +52,7 @@ def _build_fake_adk_modules() -> dict[str, types.ModuleType]:
         "google.adk": adk_pkg,
         "google.adk.agents": agents_mod,
         "google.adk.tools": tools_mod,
+        "google.adk.tools.function_tool": tools_mod,
         "google.adk.apps": apps_pkg,
         "google.adk.apps.app": app_mod,
         "google.adk.apps.llm_event_summarizer": summarizer_mod,

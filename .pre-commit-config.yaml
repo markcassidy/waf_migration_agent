@@ -1,0 +1,40 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: detect-private-key
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.6
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.15.0
+    hooks:
+      - id: mypy
+        files: ^waf_migration_agent/
+        args:
+          - "--config-file=pyproject.toml"
+          - "--no-warn-unused-ignores"
+          - "--allow-subclassing-any"
+        additional_dependencies:
+          - pydantic>=2.7.0
+
+  - repo: local
+    hooks:
+      - id: terraform-fmt-and-validate
+        name: Terraform fmt & validate
+        entry: bash -c 'terraform -chdir=terraform fmt -check -recursive && terraform -chdir=terraform init -backend=false -input=false >/dev/null && terraform -chdir=terraform validate'
+        language: system
+        files: ^terraform/.*\.tf$
+        pass_filenames: false

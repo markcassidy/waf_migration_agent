@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from waf_migration_agent.telemetry.pii_scrubber import PiiScrubber
@@ -89,7 +89,7 @@ class StructuredJsonLogger:
     ) -> dict[str, Any]:
         """Emits a scrubbed, structured JSON log record and returns the emitted dict."""
         record: dict[str, Any] = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "level": level.lower(),
             "logger": self.name,
             "event": event,

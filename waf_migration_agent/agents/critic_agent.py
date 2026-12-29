@@ -23,7 +23,7 @@ def build_security_critic_agent(router: ModelRouter | None = None) -> Any:
         Configured ``google.adk.agents.LlmAgent`` instance.
     """
     from google.adk.agents import LlmAgent
-    from google.adk.tools import FunctionTool
+    from google.adk.tools.function_tool import FunctionTool
 
     model_router = router or ModelRouter()
     return LlmAgent(

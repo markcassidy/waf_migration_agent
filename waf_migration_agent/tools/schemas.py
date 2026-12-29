@@ -56,7 +56,9 @@ class AwsWafRuleSummary(BaseModel):
     priority: int = Field(..., ge=0, description="Evaluation priority (lower executes first).")
     action: str = Field(
         ...,
-        description="Normalized AWS action (allow, block, count, captcha, challenge, override_none).",
+        description=(
+            "Normalized AWS action (allow, block, count, captcha, challenge, override_none)."
+        ),
     )
     statement_type: str = Field(
         ...,
@@ -67,7 +69,9 @@ class AwsWafRuleSummary(BaseModel):
     )
     details: dict[str, Any] = Field(
         default_factory=dict,
-        description="Extracted statement parameters (rule group name, limit, CIDRs, country codes).",
+        description=(
+            "Extracted statement parameters (rule group name, limit, CIDRs, country codes)."
+        ),
     )
     requires_manual_review: bool = Field(
         default=False,
@@ -148,7 +152,9 @@ class CelValidationReport(BaseModel):
     subexpression_count: int = Field(
         ...,
         ge=0,
-        description="Estimated number of sub-expressions (Cloud Armor limit is 5 per standard rule).",
+        description=(
+            "Estimated number of sub-expressions (Cloud Armor limit is 5 per standard rule)."
+        ),
     )
     errors: list[str] = Field(
         default_factory=list,
@@ -177,11 +183,11 @@ class CloudArmorRuleSpec(BaseModel):
         le=2147483646,
         description="Unique Cloud Armor rule priority (0 to 2147483646; 2147483647 is reserved).",
     )
-    action: Literal["allow", "deny(403)", "deny(404)", "deny(429)", "throttle", "rate_based_ban"] = (
-        Field(
-            ...,
-            description="Cloud Armor enforcement action.",
-        )
+    action: Literal[
+        "allow", "deny(403)", "deny(404)", "deny(429)", "throttle", "rate_based_ban"
+    ] = Field(
+        ...,
+        description="Cloud Armor enforcement action.",
     )
     expression: str = Field(
         ...,
@@ -205,7 +211,9 @@ class CloudArmorRuleSpec(BaseModel):
         default=None,
         ge=10,
         le=3600,
-        description="Interval in seconds for rate-limiting actions (e.g., 300 for AWS 5-min window).",
+        description=(
+            "Interval in seconds for rate-limiting actions (e.g., 300 for AWS 5-min window)."
+        ),
     )
 
 
@@ -232,7 +240,9 @@ class CloudArmorTerraformExportRequest(BaseModel):
     )
     preview_mode: bool = Field(
         default=True,
-        description="Global preview mode toggle. Setting False triggers Human-in-the-Loop approval.",
+        description=(
+            "Global preview mode toggle. Setting False triggers Human-in-the-Loop approval."
+        ),
     )
     rules: list[CloudArmorRuleSpec] = Field(
         ...,

@@ -7,6 +7,7 @@ credentials/API keys, and non-documentation IPv4 addresses) before storage.
 
 from __future__ import annotations
 
+import contextlib
 import ipaddress
 import re
 from typing import Any
@@ -96,14 +97,10 @@ class PiiScrubber:
                 {"name": "AWS_CREDENTIALS"},
             ]
         }
-        deidentify_config = {
+        deidentify_config: dict[str, Any] = {
             "info_type_transformations": {
                 "transformations": [
-                    {
-                        "primitive_transformation": {
-                            "replace_with_info_type_config": {}
-                        }
-                    }
+                    {"primitive_transformation": {"replace_with_info_type_config": {}}}
                 ]
             }
         }
@@ -137,11 +134,8 @@ class PiiScrubber:
 
         working = text
         if self.use_cloud_dlp and self.project_id:
-            try:
+            with contextlib.suppress(Exception):
                 working = self._scrub_with_cloud_dlp(working)
-            except Exception:
-                # Fall back deterministically so redaction never silently drops
-                pass
 
         return self._scrub_with_regex(working)
 

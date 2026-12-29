@@ -34,9 +34,7 @@ class AppSettings:
 def load_settings(secret_loader: SecretManagerLoader | None = None) -> AppSettings:
     """Loads application settings, resolving sensitive URLs via Secret Manager."""
     loader = secret_loader or SecretManagerLoader()
-    session_db_secret_name = os.getenv(
-        "SECRET_NAME_SESSION_DB_URL", "waf-migration-session-db-url"
-    )
+    session_db_secret_name = os.getenv("SECRET_NAME_SESSION_DB_URL", "waf-migration-session-db-url")
     resolved_db_url = (
         loader.get_secret(
             secret_id=session_db_secret_name,
