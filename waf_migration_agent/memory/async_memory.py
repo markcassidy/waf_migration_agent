@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from waf_migration_agent.memory.session_store import MigrationKnowledgeStore
+from waf_migration_agent.telemetry.pii_scrubber import PiiScrubber
 
 logger = logging.getLogger(__name__)
 
@@ -31,9 +32,14 @@ class MemoryConsolidationJob:
 class AsyncMemoryConsolidator:
     """Schedules non-blocking background memory consolidation via ``asyncio.create_task``."""
 
-    def __init__(self, store: MigrationKnowledgeStore) -> None:
-        """Initializes the consolidator with a persistent knowledge store."""
+    def __init__(
+        self,
+        store: MigrationKnowledgeStore,
+        scrubber: PiiScrubber | None = None,
+    ) -> None:
+        """Initializes the consolidator with a persistent knowledge store and PII scrubber."""
         self.store = store
+        self.scrubber = scrubber or PiiScrubber()
         self._pending_tasks: set[asyncio.Task[int]] = set()
 
     @staticmethod
@@ -48,8 +54,10 @@ class AsyncMemoryConsolidator:
         return joined[: max_chars - 3].rstrip() + "..."
 
     async def _consolidate_worker(self, job: MemoryConsolidationJob) -> int:
-        """Background coroutine that summarizes turns and writes to persistent storage."""
-        summary_text = self._condense_turns(job.turns)
+        """Background coroutine that scrubs PII, summarizes turns, and writes to storage."""
+        scrubbed_turns = [self.scrubber.scrub_text(turn) for turn in job.turns]
+        summary_text = self._condense_turns(scrubbed_turns)
+        scrubbed_metadata = self.scrubber.scrub_object(job.metadata)
 
         # Offload blocking SQLite I/O to a worker thread so the event loop stays responsive
         record_id = await asyncio.to_thread(
@@ -58,16 +66,18 @@ class AsyncMemoryConsolidator:
             job.web_acl_name,
             summary_text,
             job.manual_review_count,
-            job.metadata,
+            scrubbed_metadata,
         )
 
         for mapping in job.approved_mappings:
             await asyncio.to_thread(
                 self.store.upsert_rule_mapping,
                 mapping["aws_identifier"],
-                mapping["cloud_armor_expression"],
+                self.scrubber.scrub_text(mapping["cloud_armor_expression"]),
                 mapping.get("confidence", "exact"),
-                mapping.get("notes", "Learned from completed migration session."),
+                self.scrubber.scrub_text(
+                    mapping.get("notes", "Learned from completed migration session.")
+                ),
             )
 
         return record_id

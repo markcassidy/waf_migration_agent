@@ -18,6 +18,8 @@ from waf_migration_agent.agents.router import ModelRouter
 from waf_migration_agent.agents.translator_agent import build_cloud_armor_translator_agent
 from waf_migration_agent.config.settings import AppSettings, load_settings
 from waf_migration_agent.memory.session_store import create_session_service
+from waf_migration_agent.plugins.guardrails_plugin import GuardrailsPlugin
+from waf_migration_agent.plugins.telemetry_plugin import TelemetryPlugin
 from waf_migration_agent.prompts.constitution import COORDINATOR_INSTRUCTION
 from waf_migration_agent.tools.export_tools import export_cloud_armor_terraform_policy
 
@@ -86,11 +88,20 @@ def build_adk_app(
         summarizer=summarizer,
     )
 
+    resolved_plugins = (
+        plugins
+        if plugins is not None
+        else [
+            GuardrailsPlugin(settings=resolved_settings),
+            TelemetryPlugin(settings=resolved_settings),
+        ]
+    )
+
     return App(
         name="waf_migration_agent",
         root_agent=coordinator,
         events_compaction_config=compaction_config,
-        plugins=plugins or [],
+        plugins=resolved_plugins,
     )
 
 
