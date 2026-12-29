@@ -129,7 +129,7 @@ def export_cloud_armor_terraform_policy(
     project_id: str = "var.project_id",
     tool_context: Any | None = None,
 ) -> dict[str, Any]:
-    """Exports validated Cloud Armor rules as a Terraform HCL security policy with HITL safety gates.
+    """Exports validated Cloud Armor rules as Terraform HCL with HITL safety gates.
 
     Validates all input fields against ``CloudArmorTerraformExportRequest``, checks
     for duplicate rule priorities, and enforces a **Human-in-the-Loop (HITL)**

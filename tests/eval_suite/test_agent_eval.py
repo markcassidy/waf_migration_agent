@@ -13,8 +13,9 @@ import json
 import os
 import pathlib
 import unittest
+from collections.abc import Callable
 from types import SimpleNamespace
-from typing import Any, Callable
+from typing import Any
 
 from waf_migration_agent.plugins.guardrails_plugin import GuardrailsPlugin
 from waf_migration_agent.tools.aws_waf_tools import parse_aws_wafv2_web_acl_json

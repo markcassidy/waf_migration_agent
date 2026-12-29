@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -116,7 +116,7 @@ class MigrationKnowledgeStore:
         metadata: dict[str, Any] | None = None,
     ) -> int:
         """Persists a compacted migration summary for a session."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         conn = self._connect()
         try:
             with conn:
@@ -179,7 +179,7 @@ class MigrationKnowledgeStore:
         notes: str,
     ) -> None:
         """Persists or updates an approved AWS-to-Cloud-Armor rule mapping decision."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         conn = self._connect()
         try:
             with conn:

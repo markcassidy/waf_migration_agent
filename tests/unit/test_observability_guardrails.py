@@ -93,13 +93,16 @@ class TestTelemetryPluginAndIntentOutcome(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(intent_log["event_type"], "intent")
         self.assertEqual(outcome_log["event_type"], "outcome")
         self.assertEqual(intent_log["trace_id"], outcome_log["trace_id"])
-        self.assertEqual(intent_log["arguments"], {"contact": "[REDACTED_EMAIL]", "acl": "synthetic-acl"})
+        self.assertEqual(
+            intent_log["arguments"],
+            {"contact": "[REDACTED_EMAIL]", "acl": "synthetic-acl"},
+        )
         self.assertEqual(outcome_log["status"], "success")
         self.assertGreaterEqual(float(str(outcome_log["latency_ms"])), 0.0)
 
 
 class TestGuardrailsPluginAndMemoryScrubbing(unittest.IsolatedAsyncioTestCase):
-    """Verifies prompt-injection blocking, Model Armor hook, output scrubbing, and memory hygiene."""
+    """Verifies prompt-injection blocking, Model Armor, output scrubbing, and memory hygiene."""
 
     async def test_blocks_prompt_injection_and_hitl_bypass(self) -> None:
         plugin = GuardrailsPlugin()
